@@ -8,7 +8,7 @@ ArbolABB::~ArbolABB()
             Podar(raiz);
         }
 
-//Árbol vacío
+//ï¿½rbol vacï¿½o
 bool ArbolABB::Vacio(Nodo *r)
         {
             return r==NULL;
@@ -20,7 +20,7 @@ bool ArbolABB::EsHoja(Nodo *r)
             return !r->derecho && !r->izquierdo;
         }
 
-//Coloca el nodo actual en raíz
+//Coloca el nodo actual en raï¿½z
 void ArbolABB::Raiz()
         {
             actual = raiz;
@@ -38,13 +38,13 @@ void ArbolABB::Podar(Nodo* &nodo)
    }
 }
 
-// Insertar un int en el árbol ABB
+// Insertar un int en el ï¿½rbol ABB
 void ArbolABB::Insertar(const int dat)
 {
    Nodo *padre = NULL;
 
    actual = raiz;
-   // Buscar el int en el árbol, manteniendo un puntero al nodo padre
+   // Buscar el int en el ï¿½rbol, manteniendo un puntero al nodo padre
    while(!Vacio(actual) && dat != actual->dato) {
       padre = actual;
       if(dat > actual->dato) actual = actual->derecho;
@@ -53,7 +53,7 @@ void ArbolABB::Insertar(const int dat)
 
    // Si se ha encontrado el elemento, regresar sin insertar
    if(!Vacio(actual)) return;
-   // Si padre es NULL, entonces el árbol estaba vacío, el nuevo nodo será
+   // Si padre es NULL, entonces el ï¿½rbol estaba vacï¿½o, el nuevo nodo serï¿½
    // el nodo raiz
    if(Vacio(padre)) raiz = new Nodo(dat);
    // Si el int es menor que el que contiene el nodo padre, lo insertamos
@@ -64,7 +64,7 @@ void ArbolABB::Insertar(const int dat)
    else if(dat > padre->dato) padre->derecho = new Nodo(dat);
 }
 
-// Eliminar un elemento de un árbol ABB
+// Eliminar un elemento de un ï¿½rbol ABB
 void ArbolABB::Borrar(const int dat)
 {
    Nodo *padre = NULL;
@@ -72,10 +72,10 @@ void ArbolABB::Borrar(const int dat)
    int aux;
 
    actual = raiz;
-   // Mientras sea posible que el valor esté en el árbol
+   // Mientras sea posible que el valor estï¿½ en el ï¿½rbol
    while(!Vacio(actual)) {
-      if(dat == actual->dato) { // Si el valor está en el nodo actual
-         if(EsHoja(actual)) { // Y si además es un nodo hoja: lo borramos
+      if(dat == actual->dato) { // Si el valor estï¿½ en el nodo actual
+         if(EsHoja(actual)) { // Y si ademï¿½s es un nodo hoja: lo borramos
             if(padre){ // Si tiene padre (no es el nodo raiz)
                // Anulamos el puntero que le hace referencia
                if(padre->derecho == actual) padre->derecho = NULL;
@@ -87,10 +87,10 @@ void ArbolABB::Borrar(const int dat)
             actual = NULL;
             return;
          }
-         else { // Si el valor está en el nodo actual, pero no es hoja
+         else { // Si el valor estï¿½ en el nodo actual, pero no es hoja
             // Buscar nodo
             padre = actual;
-            // Buscar nodo más izquierdo de rama derecha
+            // Buscar nodo mï¿½s izquierdo de rama derecha
             if(actual->derecho) {
                nodo = actual->derecho;
                while(nodo->izquierdo) {
@@ -98,7 +98,7 @@ void ArbolABB::Borrar(const int dat)
                   nodo = nodo->izquierdo;
                }
             }
-            // O buscar nodo más derecho de rama izquierda
+            // O buscar nodo mï¿½s derecho de rama izquierda
             else {
                nodo = actual->izquierdo;
                while(nodo->derecho) {
@@ -108,15 +108,15 @@ void ArbolABB::Borrar(const int dat)
             }
             // Intercambiar valores de no a borrar u nodo encontrado
             // y continuar, cerrando el bucle. El nodo encontrado no tiene
-            // por qué ser un nodo hoja, cerrando el bucle nos aseguramos
-            // de que sólo se eliminan nodos hoja.
+            // por quï¿½ ser un nodo hoja, cerrando el bucle nos aseguramos
+            // de que sï¿½lo se eliminan nodos hoja.
             aux = actual->dato;
             actual->dato = nodo->dato;
             nodo->dato = aux;
             actual = nodo;
          }
       }
-      else { // Todavía no hemos encontrado el valor, seguir buscándolo
+      else { // Todavï¿½a no hemos encontrado el valor, seguir buscï¿½ndolo
          padre = actual;
          if(dat > actual->dato) actual = actual->derecho;
          else if(dat < actual->dato) actual = actual->izquierdo;
@@ -124,7 +124,7 @@ void ArbolABB::Borrar(const int dat)
    }
 }
 
-// Recorrido de árbol en inorden, aplicamos la función func, que tiene
+// Recorrido de ï¿½rbol en inorden, aplicamos la funciï¿½n func, que tiene
 // el prototipo:
 // void func(int&);
 void ArbolABB::InOrden(void (*func)(int&) , Nodo *nodo, bool r)
@@ -136,7 +136,7 @@ void ArbolABB::InOrden(void (*func)(int&) , Nodo *nodo, bool r)
    if(nodo->derecho) InOrden(func, nodo->derecho, false);
 }
 
-// Recorrido de árbol en preorden, aplicamos la función func, que tiene
+// Recorrido de ï¿½rbol en preorden, aplicamos la funciï¿½n func, que tiene
 // el prototipo:
 // void func(int&);
 void ArbolABB::PreOrden(void (*func)(int&), Nodo *nodo, bool r)
@@ -148,7 +148,7 @@ void ArbolABB::PreOrden(void (*func)(int&), Nodo *nodo, bool r)
    if(nodo->derecho) PreOrden(func, nodo->derecho, false);
 }
 
-// Recorrido de árbol en postorden, aplicamos la función func, que tiene
+// Recorrido de ï¿½rbol en postorden, aplicamos la funciï¿½n func, que tiene
 // el prototipo:
 // void func(int&);
 void ArbolABB::PostOrden(void (*func)(int&), Nodo *nodo, bool r)
@@ -160,18 +160,18 @@ void ArbolABB::PostOrden(void (*func)(int&), Nodo *nodo, bool r)
    func(nodo->dato);
 }
 
-// Buscar un valor en el árbol
+// Buscar un valor en el ï¿½rbol
 bool ArbolABB::Buscar(const int dat)
 {
    actual = raiz;
 
-   // Todavía puede aparecer, ya que quedan nodos por mirar
+   // Todavï¿½a puede aparecer, ya que quedan nodos por mirar
    while(!Vacio(actual)) {
       if(dat == actual->dato) return true; // int encontrado
       else if(dat > actual->dato) actual = actual->derecho; // Seguir
       else if(dat < actual->dato) actual = actual->izquierdo;
    }
-   return false; // No está en árbol
+   return false; // No estï¿½ en ï¿½rbol
 }
 
 // Calcular la altura del nodo que contiene el int dat
@@ -180,7 +180,7 @@ int ArbolABB::Altura(const int dat)
    int altura = 0;
    actual = raiz;
 
-   // Todavía puede aparecer, ya que quedan nodos por mirar
+   // Todavï¿½a puede aparecer, ya que quedan nodos por mirar
    while(!Vacio(actual)) {
       if(dat == actual->dato) return altura; // int encontrado
       else {
@@ -189,19 +189,19 @@ int ArbolABB::Altura(const int dat)
          else if(dat < actual->dato) actual = actual->izquierdo;
       }
    }
-   return -1; // No está en árbol
+   return -1; // No estï¿½ en ï¿½rbol
 }
 
-// Contar el número de nodos
+// Contar el nï¿½mero de nodos
 const int ArbolABB::NumeroNodos()
 {
    contador = 0;
 
-   auxContador(raiz); // FUnción auxiliar
+   auxContador(raiz); // FUnciï¿½n auxiliar
    return contador;
 }
 
-// Función auxiliar para contar nodos. Función recursiva de recorrido en
+// Funciï¿½n auxiliar para contar nodos. Funciï¿½n recursiva de recorrido en
 //   preorden, el proceso es aumentar el contador
 void ArbolABB::auxContador(Nodo *nodo)
 {
@@ -211,29 +211,29 @@ void ArbolABB::auxContador(Nodo *nodo)
    if(nodo->derecho)   auxContador(nodo->derecho);
 }
 
-// Calcular la altura del árbol, que es la altura del nodo de mayor altura.
+// Calcular la altura del ï¿½rbol, que es la altura del nodo de mayor altura.
 const int ArbolABB::AlturaArbol()
 {
    altura = 0;
 
-   auxAltura(raiz, 0); // Función auxiliar
+   auxAltura(raiz, 0); // Funciï¿½n auxiliar
    return altura;
 }
 
-// Función auxiliar para calcular altura. Función recursiva de recorrido en
-// postorden, el proceso es actualizar la altura sólo en nodos hojas de mayor
-// altura de la máxima actual
+// Funciï¿½n auxiliar para calcular altura. Funciï¿½n recursiva de recorrido en
+// postorden, el proceso es actualizar la altura sï¿½lo en nodos hojas de mayor
+// altura de la mï¿½xima actual
 void ArbolABB::auxAltura(Nodo *nodo, int a)
 {
    // Recorrido postorden
    if(nodo->izquierdo) auxAltura(nodo->izquierdo, a+1);
    if(nodo->derecho)   auxAltura(nodo->derecho, a+1);
    // Proceso, si es un nodo hoja, y su altura es mayor que la actual del
-   // árbol, actualizamos la altura actual del árbol
+   // ï¿½rbol, actualizamos la altura actual del ï¿½rbol
    if(EsHoja(nodo) && a > altura) altura = a;
 }
 
-// Función de prueba para recorridos del árbol
+// Funciï¿½n de prueba para recorridos del ï¿½rbol
 void Mostrar(int &d)
 {
    cout << d << ",";

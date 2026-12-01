@@ -1,4 +1,4 @@
-#ifndef LISTAS_DOBLES_H
+//#ifndef LISTAS_DOBLES_H
 #define LISTAS_DOBLES_H
 
 #include <iostream>
@@ -44,4 +44,4 @@ class Lista
         void recorrerLista(int);
 };
 
-#endif
+//#endif

@@ -153,3 +153,91 @@ bool Arbol::esVacio(NodoC *r){
 bool Arbol::esHoja(NodoC *r){
     
 }
+
+void Arbol::generarCentros() {
+    int n = N_CENTROS;
+
+    for (int i = 0; i < n ; i ++) {
+        Centro c = generarCentro();
+        NodoC *padre = NULL;
+        int dat = c.id_centro;
+        actual = raiz;
+        while(!esVacio(actual) && dat != actual->centro.id_centro) {
+            padre = actual;
+            if(dat > actual->centro.id_centro) actual = actual->derecho;
+            else if(dat < actual->centro.id_centro) actual = actual->izquierdo;
+        }
+
+        if(!esVacio(actual)) return;
+        if(esVacio(padre)) raiz = new NodoC(c);
+        else if(dat < padre->centro.id_centro) padre->izquierdo = new NodoC(c);
+        else if(dat > padre->centro.id_centro) padre->derecho = new NodoC(c);
+    }
+}
+
+void Lista::generarVentas() {
+    int n = N_VENTAS;
+
+    for(int i = 0; i < n; i ++) {
+        Venta v = generarVenta();
+        pVenta aux;
+        if(esVacia()) {
+            aux = new NodoV(v, NULL, NULL);
+            final=cabeza=aux;
+        }else{
+            //se hace automaticamente por el final
+            aux = new NodoV(v, NULL, NULL);
+            aux->anterior=final;
+            final->siguiente=aux;
+            final=aux;
+        }
+    }
+}
+
+int Lista::contar() {
+
+}
+
+void Arbol::mostrar() {
+    Arbol aux; 
+    int n = N_CENTROS;
+    while (!esVacio(raiz)) {
+        Centro c = raiz->centro;
+        //meter en otro arbol y quitar del original
+        cout << "ID:  " << c.id_centro << " Localidad: " << setw(20) << c.localidad << " Num ventas: " << setw(5) << c.lista_ventas.contar() << endl;
+    }
+    while (!aux.esVacio(raiz)) {
+        //meter al original y sacar del aux, eliminar aux
+    }
+}
+
+void Lista::mostrar() {
+    cout << "Ventas nuevas:" << endl;
+    cout << "|" << setw(12) << "ID Centro|" << setw(12) << "ID Venta|" << setw(12) << "Pizza|" << setw(20) << "Categoria|" << setw(12) << "Unidades|" << setw(15) << "Fecha|" << endl;
+    Lista aux;
+    while(!esVacia()) {
+        Venta v = actual->venta;
+        //meter la venta en lista aux y sacar de la actual
+        cout << "|" << setw(12) << v.id_centro << "|" << setw(12) << v.id_venta << "|" << setw(12) << v.cod_pizza << "|" << setw(20) << v.categoria << "|" << setw(12) << v.unidades << "|" << setw(15) << v.unidades << "|" << endl; //cambiar segundas unidades por fechas, pero antes daba error
+    }
+    while(!aux.esVacia()) {
+        //meter la venta en lista original, sacar de aux, eliminar aux al final
+    }
+    cout << "Pulse Enter para distribuir las ventas" << endl;
+}
+
+void distribuir(Lista ventas, Arbol centros) {
+
+}
+
+void Arbol::insertarCentro(Centro c) {
+    Centro *pCentro = NULL;
+
+    actual = raiz;
+    while(!esVacio(actual) && c.id_centro != actual->centro.id_centro) {
+        pCentro = actual;
+        if(c.id_centro > actual->centro.id_centro) actual = actual->derecho;
+
+    }
+}
+

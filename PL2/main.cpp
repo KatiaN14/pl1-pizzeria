@@ -54,4 +54,76 @@ int main()
 
     int opcion1;
     int contador = 0;
+
+    Arbol centros;
+    centros.generarCentros();
+
+    Lista generadas;
+    generadas.generarVentas();
+
+    cout << "Creando el ABB con 10:" << endl; //podría cambiar n por la variable N_CENTROS
+    cout << "Arbol inicial:" << endl;
+    centros.mostrar();
+
+    generadas.mostrar();
+
+    distribuir(generadas, centros);
+
+    cout << "Ventas distribuidas. Estado del árbol:" << endl;
+    centros.mostrar();
+
+    do {
+        cout << "Opciones disponibles:" << endl;
+        cout << "1- Insertar un centro." << endl;
+        cout << "2- Borrar un centro." << endl;
+        cout << "3- Mostrar las ventas de un centro." << endl;
+        cout << "4- Buscar una venta." << endl;
+        cout << "5- Extraer una venta." << endl;
+        cout << "6- Trasladar una venta a otro centro." << endl;
+        cout << "7- Mostrar estadísticas de los centros." << endl;
+        cout << "8- Generar y distribuir nuevas ventas." << endl;
+        cout << "0- Salir del programa." << endl;
+        cout << " " << endl;
+        cout << "Selecciones una opción del menú: " << endl;
+        if(!(cin >> opcion1)) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            opcion1 = -1;
+        }
+        switch(opcion1) {
+            case 1: 
+                //insertar un centro
+                break;
+            case 2: 
+                //borrar un centro
+                break;
+            case 3: 
+                //mostrar las ventas de un centro
+                break;
+            case 4: 
+                //buscar una venta
+                break;
+            case 5: 
+                //extraer una venta
+                break;
+            case 6: 
+                // trasladar una venta a otro centro
+                break;
+            case 7: 
+                //mostrar estadísticas de los centros
+                break;
+            case 8: 
+                //generar y distribuir nuevas ventas
+                break;
+            case 0: 
+                cout << "Hasta pronto!" << endl;
+                break;
+            default:
+                cout << "Entrada inválida, introduzca una opción válida (de 0 a 8)" << endl;
+        }
+
+    } while (opcion1 != 0);
+
+    return 0;
+
 }

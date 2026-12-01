@@ -56,6 +56,9 @@ public:
     void esFinal();
     void esSiguiente();
     void esAnterior();
+    void generarVentas();
+    int contar();
+    void mostrar();
 };
 
 struct Centro {
@@ -68,14 +71,16 @@ struct Centro {
 class NodoC {
 private:
     Centro centro;
-    NodoC *siguiente;
-    NodoC *anterior;
+    NodoC *izquierdo;
+    NodoC *derecho;
     friend class Arbol;
 public:
     //MEMORIA: aquí hubo un problema con pasar el centro al constructor del Nodo, ya que centro usa listas y listas no permite copias...
     //DUDA: dos soluciones: permito copias o creo el centro ya aqui, pasandole al nodo int id y localidad, asignando los valores dentro, así: centro.id_centro = id; 
-    NodoC(Centro c, NodoC *anterior = nullptr, NodoC *siguiente = nullptr) : centro (c), anterior(anterior), siguiente(siguiente) {}
+    NodoC(Centro c, NodoC *izq = nullptr, NodoC *der = nullptr) : centro (c), izquierdo(izq), derecho(der) {}
 };
+
+typedef NodoC *pCentro;
 
 class Arbol {
 private:
@@ -98,6 +103,9 @@ public:
     void InOrden(void (*func)(int&), NodoC *nodo=NULL, bool r=true);
     void PreOrden(void (*func)(int&), NodoC *nodo=NULL, bool r=true);
     void PostOrden(void (*func)(int&), NodoC *nodo=NULL, bool r=true);
+    void generarCentros();
+    void mostrar();
+    void insertarCentro(Centro c);
 private: //entender esos tres...
     void Podar(NodoC* &);
     void auxContador(NodoC*);
@@ -109,6 +117,7 @@ int generarIdCentro(int contador);
 string generarIdVenta();
 Centro generarCentro();
 Venta generarVenta();
+void distribuir(Lista ventas, Arbol centros);
 
 /*
 Catálogo de pizzas:
