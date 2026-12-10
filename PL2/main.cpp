@@ -1,21 +1,3 @@
-/*
- * ============================================================================
- *  main.cpp
- *  PL2 Estructuras de Datos - Centro de control de la cadena Pizza Napoli
- *
- *  Flujo del programa:
- *    1) Se crean N_CENTROS centros (ids unicos, localidades distintas,
- *       listas vacias) y se insertan en el ABB.
- *    2) Se muestra el arbol inicial.
- *    3) Se generan N_VENTAS ventas y se muestran.
- *    4) Tras pulsar Enter se reparten entre los centros y se muestra el arbol.
- *    5) Menu de opciones hasta que el usuario elige 0.
- *
- *  Aqui solo hay lectura de datos y llamadas: todas las funciones
- *  estan en napoli.cpp.
- * ============================================================================
- */
-
 #include <iostream>
 #include <string>
 #include <cstdlib>
@@ -27,26 +9,24 @@ using namespace std;
 
 int main()
 {
-    srand(time(NULL));   // semilla distinta en cada ejecucion
+    srand(time(NULL));   
 
-    Arbol centros;              // ABB con todos los centros
-    Lista nuevas;               // lote de ventas recien generado (antes de repartir)
-    int   contadorVentas = 0;   // para que cada id_venta sea unico
+    Arbol centros;              
+    Lista nuevas;               
+    int contadorVentas = 0;   //para que id_venta sean únicos, no usar para estadísticas
 
-    int    opcion;
-    int    id;
-    int    idDestino;
+    int opcion;
+    int id;
+    int idDestino;
     string localidad;
     string idVenta;
 
-    /* ------------------------- ARRANQUE ------------------------- */
     generarCentros(centros);
     cout << "Creando el ABB con " << N_CENTROS << " centros:" << endl;
     mostrarResumenArbol(centros, "Arbol inicial:");
 
     generarYDistribuir(centros, nuevas, contadorVentas);
 
-    /* --------------------------- MENU --------------------------- */
     do {
         cout << "Opciones disponibles:" << endl;
         cout << "1- Insertar un centro." << endl;
@@ -90,17 +70,17 @@ int main()
                 break;
 
             case 4:   // Buscar una venta
-                idVenta = aMayusculas(leerTexto("Id de la venta (ej. V10003): "));
+                idVenta = leerTexto("Id de la venta (ej. V10003): ");
                 buscarVenta(centros, idVenta);
                 break;
 
             case 5:   // Extraer una venta
-                idVenta = aMayusculas(leerTexto("Id de la venta a extraer: "));
+                idVenta = leerTexto("Id de la venta a extraer: ");
                 extraerVenta(centros, idVenta);
                 break;
 
             case 6:   // Trasladar una venta a otro centro
-                idVenta   = aMayusculas(leerTexto("Id de la venta a trasladar: "));
+                idVenta = leerTexto("Id de la venta a trasladar: ");
                 idDestino = leerEntero("Id del centro destino: ");
                 trasladarVenta(centros, idVenta, idDestino);
                 break;
@@ -114,7 +94,7 @@ int main()
                 break;
 
             case 0:   // Salir
-                cout << "Liberando memoria y saliendo. Hasta pronto!" << endl;
+                cout << "Hasta pronto!" << endl;
                 break;
 
             default:
@@ -124,8 +104,5 @@ int main()
 
     } while (opcion != 0);
 
-    // Al terminar main se ejecutan los destructores automaticamente:
-    //   ~Arbol -> Podar -> delete de cada NodoC -> ~NodoC -> delete lista -> ~Lista
-    // asi se libera toda la memoria dinamica.
     return 0;
 }

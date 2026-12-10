@@ -188,37 +188,30 @@ void Arbol::Podar(pCentro &nodo) {
     }
 }
 
-//SEGUIIIIR
 bool Arbol::Insertar(int id, string localidad) {
     pCentro padre = NULL;
 
     actual = raiz;
     while (!Vacio(actual) && id != actual->centro.id_centro) {
         padre = actual;
-        if (id > actual->centro.id_centro) actual = actual->derecho;
-        else                               actual = actual->izquierdo;
+        if (id > actual->centro.id_centro) {actual = actual->derecho;}
+        else {actual = actual->izquierdo;}
     }
 
-    // Si actual no es NULL es que el id ya estaba: no se inserta
     if (!Vacio(actual)) return false;
 
-    // Creamos el centro SOLO cuando sabemos que se va a insertar
-    // (asi nunca se crea una lista que luego se pierda)
     Centro c;
-    c.id_centro    = id;
-    c.localidad    = localidad;
+    c.id_centro = id;
+    c.localidad = localidad;
     c.lista_ventas = new Lista();
 
-    if (Vacio(padre))                      raiz = new NodoC(c);            // arbol vacio
+    if (Vacio(padre)) raiz = new NodoC(c);         
     else if (id < padre->centro.id_centro) padre->izquierdo = new NodoC(c);
-    else                                   padre->derecho   = new NodoC(c);
+    else padre->derecho = new NodoC(c);
 
     return true;
 }
 
-// Borra un centro (y con el, todas sus ventas). Misma logica que el profesor:
-// si el nodo no es hoja, se intercambia con el mas izquierdo de la rama derecha
-// (o el mas derecho de la izquierda) y se sigue hasta que lo que se borra es una hoja.
 bool Arbol::Borrar(int id) {
     pCentro padre = NULL;
     pCentro nodo;
@@ -226,118 +219,106 @@ bool Arbol::Borrar(int id) {
 
     actual = raiz;
     while (!Vacio(actual)) {
-        if (id == actual->centro.id_centro) {           // encontrado
-            if (EsHoja(actual)) {                       // es hoja: se borra directamente
+        if (id == actual->centro.id_centro) {           
+            if (EsHoja(actual)) {                     
                 if (padre) {
-                    if (padre->derecho == actual)        padre->derecho = NULL;
+                    if (padre->derecho == actual) padre->derecho = NULL;
                     else if (padre->izquierdo == actual) padre->izquierdo = NULL;
                 }
-                else raiz = NULL;                       // era la raiz y unico nodo
+                else raiz = NULL;                       
 
-                delete actual;                          // ~NodoC libera su lista
+                delete actual;      
                 actual = NULL;
                 return true;
             }
-            else {                                      // no es hoja
+            else {                                      
                 padre = actual;
-                if (actual->derecho) {                  // mas izquierdo de la rama derecha
+                if (actual->derecho) {                  
                     nodo = actual->derecho;
                     while (nodo->izquierdo) {
                         padre = nodo;
                         nodo = nodo->izquierdo;
                     }
                 }
-                else {                                  // mas derecho de la rama izquierda
+                else {                                  
                     nodo = actual->izquierdo;
                     while (nodo->derecho) {
                         padre = nodo;
                         nodo = nodo->derecho;
                     }
                 }
-                // Intercambiamos los centros completos (id, localidad y puntero a lista).
-                // El centro a borrar baja a "nodo" y seguimos el bucle desde alli.
-                aux           = actual->centro;
+
+                aux = actual->centro;
                 actual->centro = nodo->centro;
-                nodo->centro  = aux;
+                nodo->centro = aux;
                 actual = nodo;
             }
         }
-        else {                                          // seguir buscando
+        else {                                         
             padre = actual;
             if (id > actual->centro.id_centro) actual = actual->derecho;
-            else                               actual = actual->izquierdo;
+            else actual = actual->izquierdo;
         }
     }
-    return false;                                       // no estaba en el arbol
+    return false;                                       
 }
 
-// Devuelve true si existe un centro con ese id
 bool Arbol::Buscar(int id) {
     actual = raiz;
     while (!Vacio(actual)) {
-        if (id == actual->centro.id_centro)     return true;
+        if (id == actual->centro.id_centro) return true;
         else if (id > actual->centro.id_centro) actual = actual->derecho;
-        else                                    actual = actual->izquierdo;
+        else actual = actual->izquierdo;
     }
     return false;
 }
 
-// Igual que Buscar, pero devuelve un puntero al centro para poder usarlo
-// (ver su localidad, meter ventas en su lista...). NULL si no existe.
 Centro *Arbol::buscarCentro(int id) {
-    if (Buscar(id)) return &(actual->centro);   // Buscar deja "actual" en el nodo
+    if (Buscar(id)) return &(actual->centro); 
     return NULL;
 }
 
-// Cuenta los nodos del arbol
 int Arbol::NumeroNodos() {
     contador = 0;
-    if (!Vacio(raiz)) auxContador(raiz);   // CAMBIO: el original fallaba con el arbol vacio
+    if (!Vacio(raiz)) auxContador(raiz);  
     return contador;
 }
 
-// Recorrido en preorden sumando 1 por cada nodo
 void Arbol::auxContador(pCentro nodo) {
     contador++;
     if (nodo->izquierdo) auxContador(nodo->izquierdo);
     if (nodo->derecho)   auxContador(nodo->derecho);
 }
 
-// Recorrido inorden (izquierda - nodo - derecha) aplicando "func" a cada centro.
-// Al ser un ABB, inorden visita los centros ordenados de menor a mayor id.
 void Arbol::InOrden(void (*func)(Centro &), pCentro nodo, bool r) {
     if (raiz == NULL) { cout << "Arbol vacio" << endl; return; }
     if (r) nodo = raiz;
     if (nodo->izquierdo) InOrden(func, nodo->izquierdo, false);
     func(nodo->centro);
-    if (nodo->derecho)   InOrden(func, nodo->derecho, false);
+    if (nodo->derecho) InOrden(func, nodo->derecho, false);
 }
 
-// Devuelve el nodo que ocupa la posicion k en inorden (k = 0 es el de menor id).
-// k se pasa por referencia y va bajando cada vez que se "visita" un nodo.
 pCentro Arbol::auxPosicion(pCentro nodo, int &k) {
     if (nodo == NULL) return NULL;
 
-    pCentro encontrado = auxPosicion(nodo->izquierdo, k);   // primero la izquierda
+    pCentro encontrado = auxPosicion(nodo->izquierdo, k);   
     if (encontrado != NULL) return encontrado;
 
-    if (k == 0) return nodo;                                // este es el k-esimo
+    if (k == 0) return nodo;                                
     k--;
 
-    return auxPosicion(nodo->derecho, k);                   // luego la derecha
+    return auxPosicion(nodo->derecho, k);               
 }
 
-// Elige al azar uno de los centros que EXISTEN ahora mismo en el arbol.
-// Asi nunca se genera una venta con un id_centro inexistente.
 int Arbol::idCentroAleatorio() {
     int n = NumeroNodos();
-    if (n == 0) return -1;                        // no hay centros
+    if (n == 0) return -1;                        
 
-    int k = calcularSecuenciaAleatoria(n);        // posicion entre 0 y n-1
+    int k = calcularSecuenciaAleatoria(n);        
     return auxPosicion(raiz, k)->centro.id_centro;
 }
 
-// Recorre el arbol buscando que centro tiene en su lista la venta idVenta
+//busca que centro tiene en su lista idVenta
 pCentro Arbol::auxCentroDeVenta(pCentro nodo, string idVenta) {
     if (nodo == NULL) return NULL;
 
@@ -356,13 +337,8 @@ Centro *Arbol::centroDeVenta(string idVenta) {
     return &(nodo->centro);
 }
 
-// Recorrido inorden que, en cada centro:
-//   - imprime su linea (ventas y pizzas)
-//   - acumula los totales y las unidades de cada pizza
-//   - recuerda el centro con mas pizzas
-// Todo se calcula con lo que hay AHORA en las listas (sin contadores globales).
-void Arbol::auxEstadisticas(pCentro nodo, int unidadesPizza[], int &totalVentas,
-                            int &totalPizzas, pCentro &mejorCentro, int &maxPizzas) {
+//estadistica de un centro
+void Arbol::auxEstadisticas(pCentro nodo, int unidadesPizza[], int &totalVentas, int &totalPizzas, pCentro &mejorCentro, int &maxPizzas) {
     if (nodo == NULL) return;
 
     auxEstadisticas(nodo->izquierdo, unidadesPizza, totalVentas, totalPizzas, mejorCentro, maxPizzas);
@@ -380,20 +356,20 @@ void Arbol::auxEstadisticas(pCentro nodo, int unidadesPizza[], int &totalVentas,
     totalPizzas += numPizzas;
     ventas->sumarUnidadesPorPizza(unidadesPizza);
 
-    if (numPizzas > maxPizzas) {          // ">" : en empate se queda el primero (menor id)
-        maxPizzas   = numPizzas;
+    if (numPizzas > maxPizzas) {         
+        maxPizzas = numPizzas;
         mejorCentro = nodo;
     }
 
     auxEstadisticas(nodo->derecho, unidadesPizza, totalVentas, totalPizzas, mejorCentro, maxPizzas);
 }
 
-// Opcion 7: muestra las estadisticas de todos los centros
+//estadisticas de todos los centros
 void Arbol::mostrarEstadisticas() {
-    int     unidadesPizza[N_PIZZAS] = {0};   // todas las casillas a 0
-    int     totalVentas = 0;
-    int     totalPizzas = 0;
-    int     maxPizzas   = 0;
+    int unidadesPizza[N_PIZZAS] = {0};   
+    int totalVentas = 0;
+    int totalPizzas = 0;
+    int maxPizzas = 0;
     pCentro mejorCentro = NULL;
 
     cout << endl << "ESTADISTICAS DE LOS CENTROS" << endl;
@@ -407,14 +383,11 @@ void Arbol::mostrarEstadisticas() {
     cout << string(45, '-') << endl;
     cout << setw(28) << "TOTAL" << setw(8) << totalVentas << setw(9) << totalPizzas << endl << endl;
 
-    // Sin ventas no se puede decir cual es la pizza / el centro que mas vende
     if (totalPizzas == 0) {
-        cout << "No hay ventas: no es posible determinar la pizza mas vendida "
-             << "ni el centro con mas pizzas vendidas." << endl;
+        cout << "No hay ventas: no es posible determinar la pizza mas vendida ni el centro con mas pizzas vendidas." << endl;
         return;
     }
 
-    // Pizza mas vendida: la casilla con mas unidades
     int mejorPizza = 0;
     for (int i = 1; i < N_PIZZAS; i++) {
         if (unidadesPizza[i] > unidadesPizza[mejorPizza]) mejorPizza = i;
@@ -428,17 +401,10 @@ void Arbol::mostrarEstadisticas() {
          << " pizzas" << endl;
 }
 
-
-/* ############################################################################
- *  3. GENERACION ALEATORIA DE DATOS
- * ######################################################################### */
-
-// Numero aleatorio entre 0 y x-1 (la misma que en la PL1)
 int calcularSecuenciaAleatoria(int x) {
     return rand() % x;
 }
 
-// id de tres cifras (100-999) que no exista ya en el arbol
 int generarIdCentro(Arbol &centros) {
     int id;
     do {
@@ -447,40 +413,34 @@ int generarIdCentro(Arbol &centros) {
     return id;
 }
 
-// "V" + cinco cifras. El contador NO es global: vive en el main y se pasa
-// por referencia, asi cada id es unico durante toda la ejecucion.
 string generarIdVenta(int contador) {
     return "V" + to_string(10000 + contador);
 }
 
-// Fecha valida de 2026 (2026 no es bisiesto: febrero tiene 28 dias)
+
 Fecha generarFecha() {
-    int diasMes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int diasMes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; //ignoro años bisiestos, nunca aparecerá 29 de febrero
     Fecha f;
-    f.anio = ANIO_VENTAS;
-    f.mes  = 1 + calcularSecuenciaAleatoria(12);               // 1..12
-    f.dia  = 1 + calcularSecuenciaAleatoria(diasMes[f.mes - 1]); // 1..dias del mes
+    f.anio = 2015 + calcularSecuenciaAleatoria(12) //historial de centros como si la pizzeria hubiese abierto en el 2015 y puede llegar hasta 2026
+    f.mes  = 1 + calcularSecuenciaAleatoria(12);     
+    f.dia  = 1 + calcularSecuenciaAleatoria(diasMes[f.mes - 1]); 
     return f;
 }
 
-// Genera una venta aleatoria asignada a un centro que existe
 Venta generarVenta(Arbol &centros, int &contadorVentas) {
     Venta v;
-    int pizza = calcularSecuenciaAleatoria(N_PIZZAS);   // posicion en el catalogo
+    int pizza = calcularSecuenciaAleatoria(N_PIZZAS);  
 
-    v.id_centro   = centros.idCentroAleatorio();
-    v.id_venta    = generarIdVenta(contadorVentas);
+    v.id_centro = centros.idCentroAleatorio();
+    v.id_venta = generarIdVenta(contadorVentas);
     contadorVentas++;
-    v.cod_pizza   = CODIGOS_PIZZA[pizza];
-    v.categoria   = CATEGORIAS_PIZZA[pizza];            // misma posicion -> misma pizza
-    v.unidades    = 1 + calcularSecuenciaAleatoria(20); // 1..20
+    v.cod_pizza = CODIGOS_PIZZA[pizza];
+    v.categoria = CATEGORIAS_PIZZA[pizza];           
+    v.unidades = 1 + calcularSecuenciaAleatoria(20); 
     v.fecha_venta = generarFecha();
     return v;
 }
 
-// Crea los N_CENTROS iniciales con localidades distintas.
-// Desordenamos una copia de LOCALIDADES (algoritmo de Fisher-Yates) y cogemos
-// las primeras: asi no se repite ninguna.
 void generarCentros(Arbol &centros) {
     string disponibles[N_LOCALIDADES];
     for (int i = 0; i < N_LOCALIDADES; i++) disponibles[i] = LOCALIDADES[i];
@@ -497,10 +457,8 @@ void generarCentros(Arbol &centros) {
     }
 }
 
-// Genera N_VENTAS y las mete al final de la lista "nuevas".
-// Devuelve false si no hay centros (no se puede asignar ninguna venta).
 bool generarVentas(Lista &nuevas, Arbol &centros, int &contadorVentas) {
-    if (centros.NumeroNodos() == 0) return false;
+    if (centros.NumeroNodos() == 0) return false; //no se pueden insertar ventas en un arbol vacio 
 
     for (int i = 0; i < N_VENTAS; i++) {
         nuevas.insertarNodo(generarVenta(centros, contadorVentas), 'f');
@@ -508,9 +466,6 @@ bool generarVentas(Lista &nuevas, Arbol &centros, int &contadorVentas) {
     return true;
 }
 
-// Pasa cada venta de "nuevas" al final de la lista de su centro.
-// Se saca siempre la primera, asi se respeta el orden y "nuevas" queda vacia
-// lista para el siguiente lote.
 void distribuirVentas(Lista &nuevas, Arbol &centros) {
     while (!nuevas.listaVacia()) {
         nuevas.esCabeza();
@@ -523,27 +478,12 @@ void distribuirVentas(Lista &nuevas, Arbol &centros) {
     }
 }
 
-
-/* ############################################################################
- *  4. CONVERSIONES Y PANTALLA
- * ######################################################################### */
-
-// Fecha -> "DD-MM-AAAA" (con cero delante si hace falta)
 string fechaATexto(Fecha f) {
     string dia = (f.dia < 10 ? "0" : "") + to_string(f.dia);
     string mes = (f.mes < 10 ? "0" : "") + to_string(f.mes);
     return dia + "-" + mes + "-" + to_string(f.anio);
 }
 
-// Pasa un texto a mayusculas letra a letra
-string aMayusculas(string s) {
-    for (int i = 0; i < (int)s.length(); i++) {
-        s[i] = toupper(s[i]);
-    }
-    return s;
-}
-
-// Posicion de una pizza en el catalogo (-1 si el codigo no existe)
 int indicePizza(string codigo) {
     for (int i = 0; i < N_PIZZAS; i++) {
         if (CODIGOS_PIZZA[i] == codigo) return i;
@@ -551,8 +491,6 @@ int indicePizza(string codigo) {
     return -1;
 }
 
-// Una linea del resumen del arbol. Tiene la forma void(Centro&) para poder
-// pasarla a InOrden igual que el profesor pasa Mostrar(int&).
 void mostrarResumenCentro(Centro &c) {
     cout << "ID: " << c.id_centro
          << " Localidad: " << setw(20) << c.localidad
@@ -565,26 +503,23 @@ void mostrarResumenArbol(Arbol &centros, string titulo) {
     cout << endl;
 }
 
-// Tabla de ventas recien generadas (con la columna ID Centro)
 void mostrarVentasNuevas(Lista &nuevas) {
     cout << "Ventas nuevas:" << endl;
     cout << "|" << setw(11) << "ID Centro|" << setw(10) << "ID Venta|" << setw(8) << "Pizza|"
          << setw(13) << "Categoria|" << setw(10) << "Unidades|" << setw(12) << "Fecha|" << endl;
     cout << string(65, '-') << endl;
 
-    // Recorremos con el cursor: no hace falta vaciar la lista para mostrarla
     nuevas.esCabeza();
     while (nuevas.esActual()) {
         Venta v = nuevas.valorActual();
         cout << "|" << setw(10) << v.id_centro << "|" << setw(9) << v.id_venta
-             << "|" << setw(7)  << v.cod_pizza << "|" << setw(12) << v.categoria
-             << "|" << setw(9)  << v.unidades  << "|" << setw(11) << fechaATexto(v.fecha_venta)
+             << "|" << setw(7) << v.cod_pizza << "|" << setw(12) << v.categoria
+             << "|" << setw(9) << v.unidades  << "|" << setw(11) << fechaATexto(v.fecha_venta)
              << "|" << endl;
         nuevas.esSiguiente();
     }
 }
 
-// Opcion 3: ventas de un centro en el orden en que se incorporaron
 void mostrarVentasCentro(Arbol &centros, int id) {
     Centro *c = centros.buscarCentro(id);
     if (c == NULL) {
@@ -613,7 +548,6 @@ void mostrarVentasCentro(Arbol &centros, int id) {
     }
 }
 
-// Datos de una venta en formato ficha
 void mostrarVenta(Venta v) {
     int i = indicePizza(v.cod_pizza);
     cout << "  Id venta : " << v.id_venta << endl;
@@ -623,12 +557,6 @@ void mostrarVenta(Venta v) {
     cout << "  Fecha    : " << fechaATexto(v.fecha_venta) << endl;
 }
 
-
-/* ############################################################################
- *  5. OPCIONES DEL MENU
- * ######################################################################### */
-
-// Opcion 4: buscar una venta (no modifica nada)
 void buscarVenta(Arbol &centros, string idVenta) {
     Centro *c = centros.centroDeVenta(idVenta);
     if (c == NULL) {
@@ -642,7 +570,6 @@ void buscarVenta(Arbol &centros, string idVenta) {
     mostrarVenta(v);
 }
 
-// Opcion 5: extraer (eliminar) una venta de la lista de su centro
 void extraerVenta(Arbol &centros, string idVenta) {
     Centro *c = centros.centroDeVenta(idVenta);
     if (c == NULL) {
@@ -656,36 +583,32 @@ void extraerVenta(Arbol &centros, string idVenta) {
     mostrarVenta(v);
 }
 
-// Opcion 6: mover una venta al final de la lista de otro centro
 void trasladarVenta(Arbol &centros, string idVenta, int idDestino) {
     Centro *origen  = centros.centroDeVenta(idVenta);
     Centro *destino = centros.buscarCentro(idDestino);
 
-    // Primero se comprueban TODOS los errores; si hay alguno no se toca nada
     if (origen == NULL) {
-        cout << "No existe ninguna venta con id " << idVenta << ". No se traslada." << endl;
+        cout << "No existe ninguna venta con id " << idVenta << endl;
         return;
     }
     if (destino == NULL) {
-        cout << "No existe el centro destino " << idDestino << ". No se traslada." << endl;
+        cout << "No existe el centro destino " << idDestino << endl;
         return;
     }
     if (origen == destino) {
-        cout << "La venta ya pertenece al centro " << idDestino << ". No se traslada." << endl;
+        cout << "La venta ya pertenece al centro " << idDestino << endl;
         return;
     }
 
     Venta v;
-    origen->lista_ventas->extraerVenta(idVenta, v);   // sale de la lista de origen
-    v.id_centro = idDestino;                          // se actualiza su centro
-    destino->lista_ventas->insertarNodo(v, 'f');      // entra al final del destino
+    origen->lista_ventas->extraerVenta(idVenta, v);   
+    v.id_centro = idDestino;                         
+    destino->lista_ventas->insertarNodo(v, 'f');      
 
     cout << "Venta " << idVenta << " trasladada del centro " << origen->id_centro
          << " al centro " << destino->id_centro << endl;
 }
 
-// Opcion 8 (y arranque del programa): genera un lote, lo muestra,
-// espera Enter, lo reparte y muestra el estado del arbol
 void generarYDistribuir(Arbol &centros, Lista &nuevas, int &contadorVentas) {
     if (!generarVentas(nuevas, centros, contadorVentas)) {
         cout << "No hay centros en el arbol: no se pueden generar ventas." << endl;
@@ -694,32 +617,26 @@ void generarYDistribuir(Arbol &centros, Lista &nuevas, int &contadorVentas) {
 
     mostrarVentasNuevas(nuevas);
     cout << "Pulse Enter para distribuir las ventas" << endl;
-    esperarEnter();
+    cin.get();
 
     distribuirVentas(nuevas, centros);
     mostrarResumenArbol(centros, "Ventas distribuidas. Estado del arbol:");
 }
 
 
-/* ############################################################################
- *  6. LECTURA DE TECLADO
- *  Despues de leer siempre se descarta el resto de la linea (el Enter),
- *  asi el siguiente getline / cin.get no se encuentra un '\n' pendiente.
- * ######################################################################### */
 
 int leerEntero(string mensaje) {
     int n;
     cout << mensaje;
-    while (!(cin >> n)) {               // si no se ha escrito un numero...
-        cin.clear();                    // ...se limpia el error de cin
-        cin.ignore(1000, '\n');         // ...se tira lo escrito
+    while (!(cin >> n)) {              
+        cin.clear();                    
+        cin.ignore(1000, '\n');       
         cout << "Valor no valido. " << mensaje;
     }
-    cin.ignore(1000, '\n');             // se tira el Enter que queda
+    cin.ignore(1000, '\n');             
     return n;
 }
 
-// getline lee la linea entera, asi funcionan localidades como "Tres Cantos"
 string leerTexto(string mensaje) {
     string s;
     cout << mensaje;
@@ -727,6 +644,3 @@ string leerTexto(string mensaje) {
     return s;
 }
 
-void esperarEnter() {
-    cin.get();
-}

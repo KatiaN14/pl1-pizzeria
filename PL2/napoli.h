@@ -1,19 +1,23 @@
 /*
 TO DO LIST:
-- reescibir años 
-- probar con y sin tildes en setw
-- dejar los comentarios de dudas que tenía
-- no me gusta borrar actual en Lista
+- dejar los comentarios de dudas que tenía en la version anterior, si tienen sentido aqui, asi se ve que estaba pensando y trabajando 
+- no me gusta borrar actual en Lista, porque es como es? 
 - entender si son necesarias estas dos líneas: Lista(const Lista &) = delete;
     Lista &operator=(const Lista &) = delete;
 - por que al destruir el nodo del arbol se elimina solo la lista de la venta, no la venta entera?
 - que es el nodo en las funciones privadas del arbol? y en general entender esas funciones
 - como funciona lo de = delete?
-- por que vacio y eshoja en arbol no tienen parametro con estrellita?
-- de verdad necesito una fucnion que convierte string a mayusculas?
-- en mostrar resumen arbol que es titulo?
-- leertexto, leerentero y esperar enter no hace falta que sean funciones, no?
+- por que vacio y eshoja en arbol no tienen parametro con estrellita como en el codigo de profesor?
+- en mostrar resumen arbol, que es titulo?
 - en metodos essiguiente y esanterior, que pasa si el nodo actual esta en algun extremo? o si solo hay un nodo? devuelve null y ya?
+- verificar que todos los includes en napoli.cpp y main.cpp son necesarios y que hacen 
+- que significa que algo es o no una hoja
+- borrar formateo demasiado artificial, yo no escribo perfectamente y no alineo con tabs y espacios cuando no es necesario (por ejemplo al asignar cosas) -> ya lo hice, pero igual se me habia olvidado en algun lado ponerlo de manera natural
+- para que sirve y como funciona InOrden?
+- cuando se imprime por pantalla las estadisticas de todos los centros, que es lo de right y left y string(45, -)?
+- el profe pide que se puedan generar maximo 20 pizzas y que las ventas sean del ano 2026 o esas constricciones no son reales? el año por ejemplo lo amplie
+- cambiar generarCentros, no quiero algoritmos de desordenacion, basta con tener una lista de localidades disponibles, generar un numero aleatorio entre 1 y la cantidad de localidades y elegir la localidad, proceder asi, creo que se pueden repetir localidades, verdad? puede haber varias pizzerias en alcala por ejemplo, asi que no tengo que preocuparme por generar localidades diferentes, si aleatoriamente se crean dos pizzerias en la misma localidad, no pasa nada, tienen id diferentes, son centros diferentes
+- como se que al terminar la ejecucion se eliminaran los arboles y todo? es la opcion 0?
 */
 
 #ifndef NAPOLI_H
