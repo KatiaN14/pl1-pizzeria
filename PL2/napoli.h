@@ -30,12 +30,12 @@ using namespace std;
 #define N_CENTROS 10     
 #define N_VENTAS  30      
 
-const int N_PIZZAS      = 8;    
-const int N_LOCALIDADES = 20;   
+const int N_PIZZAS = 8; //NUEVA
+const int N_LOCALIDADES = 20; //NUEVA
 
-const string CODIGOS_PIZZA[N_PIZZAS]    = {"NP01", "NP02", "NP03", "NP04", "NP05", "NP06", "NP07", "NP08"};
-const string NOMBRES_PIZZA[N_PIZZAS]    = {"Margarita", "Marinara", "Barbacoa", "Pollo BBQ", "Vegetal", "Espinacas", "Cuatro quesos", "Gorgonzola"};
-const string CATEGORIAS_PIZZA[N_PIZZAS] = {"Tradicional", "Tradicional", "Carne", "Carne", "Verduras", "Verduras", "Quesos", "Quesos"};
+const string CODIGOS_PIZZA[N_PIZZAS] = {"NP01", "NP02", "NP03", "NP04", "NP05", "NP06", "NP07", "NP08"}; //NUEVA
+const string NOMBRES_PIZZA[N_PIZZAS] = {"Margarita", "Marinara", "Barbacoa", "Pollo BBQ", "Vegetal", "Espinacas", "Cuatro quesos", "Gorgonzola"}; //NUEVA
+const string CATEGORIAS_PIZZA[N_PIZZAS] = {"Tradicional", "Tradicional", "Carne", "Carne", "Verduras", "Verduras", "Quesos", "Quesos"}; //NUEVA
 
 // Sin tildes porque en setw pueden descuadrar la tabla 
 const string LOCALIDADES[N_LOCALIDADES] = {"Mostoles", "Alcala de Henares", "Leganes", "Fuenlabrada",
@@ -78,7 +78,7 @@ class Lista {
 private:
     pVenta cabeza, final, actual;   
 
-    void borrarActual();   
+    //NUEVA: quitado borrarActual(), su codigo esta ahora dentro de extraerVenta
 
 public:
     Lista() { cabeza = actual = final = NULL; }
@@ -97,17 +97,17 @@ public:
     bool esActual(); 
     Venta valorActual();   
 
-    int contarVentas();                                // numero de nodos
-    int contarUnidades();                              // suma de unidades
-    bool buscarVenta(string idVenta, Venta &v);         // no modifica la lista
-    bool extraerVenta(string idVenta, Venta &v);        // la saca y la devuelve en v
-    void sumarUnidadesPorPizza(int unidadesPizza[]);    // acumula unidades por pizza
+    int contarVentas(); //numero de nodos //NUEVA
+    int contarUnidades(); //suma de unidades //NUEVA
+    bool buscarVenta(string idVenta, Venta &v); //no modifica la lista //NUEVA
+    bool extraerVenta(string idVenta, Venta &v); //la saca y la devuelve en v //NUEVA
+    void sumarUnidadesPorPizza(int unidadesPizza[]); //acumula unidades por pizza //NUEVA
 };
 
 struct Centro {
     int id_centro;  //tres cifras, unico
     string localidad;
-    Lista *lista_ventas;  
+    Lista *lista_ventas; //lista enlazada, ES UN PUNTERO PARA QUE FUNCIONE TODO BIEN (al copiar el Centro solo se copia la direccion) //NUEVA
 };
 
 class NodoC {
@@ -117,6 +117,8 @@ private:
     NodoC *derecho;
     friend class Arbol;
 public:
+    //MEMORIA: hubo un problema al pasar el centro al constructor del nodo, ya que centro usa listas y las listas no permiten copias //NUEVA
+    //DUDA: dos soluciones: permitir copias o crear el centro ya aqui -> elegido: Centro guarda un PUNTERO a la lista e Insertar crea la lista //NUEVA
     NodoC(Centro c, NodoC *izq = NULL, NodoC *der = NULL) :
         centro(c), izquierdo(izq), derecho(der) {}
 
@@ -132,6 +134,7 @@ private:
     pCentro actual;
     int contador;   
 
+    //DUDA: entender estas funciones privadas -> son auxiliares recursivas, "nodo" es la raiz del subarbol que estan recorriendo //NUEVA
     void Podar(pCentro &nodo);
     void auxContador(pCentro nodo);
     pCentro auxPosicion(pCentro nodo, int &k);
@@ -147,9 +150,9 @@ public:
     bool Insertar(int id, string localidad);  //false si el id ya existe
     bool Borrar(int id); //false si no existe
     bool Buscar(int id); //true si existe
-    bool Vacio(pCentro r);
+    bool Vacio(pCentro r); //DUDA: por que necesita parametro? no basta con mirar la raiz? -> se usa con cualquier nodo (actual, padre...), no solo la raiz //NUEVA
     bool EsHoja(pCentro r);
-    int  NumeroNodos();
+    int NumeroNodos(); //DUDA: en el codigo del profe era const int, por que? -> un const en un int devuelto no aporta nada, por eso se quito //NUEVA
     void InOrden(void (*func)(Centro &), pCentro nodo = NULL, bool r = true);
 
     Centro *buscarCentro(int id);              
@@ -167,7 +170,6 @@ void generarCentros(Arbol &centros);
 bool generarVentas(Lista &nuevas, Arbol &centros, int &contadorVentas);
 void distribuirVentas(Lista &nuevas, Arbol &centros);
 string fechaATexto(Fecha f);
-string aMayusculas(string s);
 int indicePizza(string codigo);
 
 void mostrarResumenCentro(Centro &c);
@@ -182,6 +184,5 @@ void generarYDistribuir(Arbol &centros, Lista &nuevas, int &contadorVentas);
 
 int leerEntero(string mensaje);
 string leerTexto(string mensaje);
-void esperarEnter();
 
 #endif // NAPOLI_H

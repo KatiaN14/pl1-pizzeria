@@ -104,5 +104,7 @@ int main()
 
     } while (opcion != 0);
 
+    //al elegir 0 se sale del bucle, termina el main y se llaman solos los destructores de centros y nuevas: //NUEVA
+    //~Arbol -> Podar -> delete de cada NodoC -> ~NodoC -> delete lista -> ~Lista (borra cada NodoV con su venta) //NUEVA
     return 0;
 }

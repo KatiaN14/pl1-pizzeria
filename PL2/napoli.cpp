@@ -2,7 +2,7 @@
 #include <iomanip>
 #include <string>
 #include <cstdlib>
-#include <cctype>
+//NUEVA: quitado #include <cctype> (solo era para toupper, que ya no se usa)
 #include <stdexcept>
 
 #include "napoli.h"
@@ -14,17 +14,19 @@ Lista::~Lista() {
     pVenta aux;
     esCabeza();
     while (cabeza) {
-        aux = cabeza;              // guardo el nodo que voy a borrar
+        aux = cabeza; //guardo el nodo que voy a borrar //NUEVA
         cabeza = cabeza->siguiente; // avanzo antes de borrarlo
         delete aux;
     }
+    //DUDA: diferencia entre NULL y nullptr? -> nullptr es mas correcto en C++ moderno, aqui se usa NULL como en el codigo del profe //NUEVA
     cabeza = NULL;
     actual = NULL;
-    final  = NULL;
+    final = NULL; //NUEVA
 }
 
 // Inserta una venta por el final ('f') o por el principio ('p')
 void Lista::insertarNodo(Venta v, char c) {
+    //DUDA: y la insercion en el medio? hace falta? -> no, las ventas siempre se insertan por el final (o el principio) //NUEVA
     pVenta aux;
 
     if (listaVacia()) {                 
@@ -71,25 +73,10 @@ void Lista::borrarNodo(char c) {
     }
 }
 
-void Lista::borrarActual() {
-    if (!esActual()) return;
-
-    if (actual == cabeza) {
-        borrarNodo('p');
-    }
-    else if (actual == final) {
-        borrarNodo('f');
-    }
-    else {                                          
-        pVenta aux = actual;
-        aux->anterior->siguiente = aux->siguiente;  
-        aux->siguiente->anterior = aux->anterior;   
-        delete aux;
-    }
-    actual = NULL;                                  
-}
+//NUEVA: borrarActual() eliminada, su codigo esta ahora dentro de extraerVenta
 
 bool Lista::listaVacia() {
+    //DUDA: no hace falta verificar actual ni final, verdad? -> no, si cabeza es NULL la lista esta vacia //NUEVA
     return cabeza == NULL;   
 }
 
@@ -150,9 +137,17 @@ bool Lista::buscarVenta(string idVenta, Venta &v) {
     return true;
 }
 
+//DUDA: se elimina por id o por posicion? -> por id: buscarVenta deja actual sobre el nodo y se borra ese nodo //NUEVA
 bool Lista::extraerVenta(string idVenta, Venta &v) {
     if (!buscarVenta(idVenta, v)) return false; 
-    borrarActual();
+    if (actual == cabeza) borrarNodo('p'); //NUEVA es el primero: se reutiliza borrarNodo
+    else if (actual == final) borrarNodo('f'); //NUEVA es el ultimo: se reutiliza borrarNodo
+    else { //NUEVA nodo del medio: sus vecinos se enlazan entre ellos saltandose a actual
+        actual->anterior->siguiente = actual->siguiente; //NUEVA
+        actual->siguiente->anterior = actual->anterior; //NUEVA
+        delete actual; //NUEVA
+    } //NUEVA
+    actual = NULL; //NUEVA el nodo ya no existe, el cursor no puede apuntar a el
     return true;
 }
 
@@ -215,7 +210,7 @@ bool Arbol::Insertar(int id, string localidad) {
 bool Arbol::Borrar(int id) {
     pCentro padre = NULL;
     pCentro nodo;
-    Centro  aux;
+    Centro aux; //NUEVA
 
     actual = raiz;
     while (!Vacio(actual)) {
@@ -287,7 +282,7 @@ int Arbol::NumeroNodos() {
 void Arbol::auxContador(pCentro nodo) {
     contador++;
     if (nodo->izquierdo) auxContador(nodo->izquierdo);
-    if (nodo->derecho)   auxContador(nodo->derecho);
+    if (nodo->derecho) auxContador(nodo->derecho); //NUEVA
 }
 
 void Arbol::InOrden(void (*func)(Centro &), pCentro nodo, bool r) {
@@ -348,8 +343,8 @@ void Arbol::auxEstadisticas(pCentro nodo, int unidadesPizza[], int &totalVentas,
     int numPizzas = ventas->contarUnidades();
 
     cout << setw(6) << nodo->centro.id_centro << "  "
-         << left  << setw(20) << nodo->centro.localidad
-         << right << setw(8)  << numVentas
+         << setw(20) << nodo->centro.localidad //NUEVA
+         << setw(8) << numVentas //NUEVA
          << setw(9) << numPizzas << endl;
 
     totalVentas += numVentas;
@@ -373,14 +368,14 @@ void Arbol::mostrarEstadisticas() {
     pCentro mejorCentro = NULL;
 
     cout << endl << "ESTADISTICAS DE LOS CENTROS" << endl;
-    cout << setw(6) << "ID" << "  " << left << setw(20) << "Localidad"
-         << right << setw(8) << "Ventas" << setw(9) << "Pizzas" << endl;
-    cout << string(45, '-') << endl;
+    cout << setw(6) << "ID" << "  " << setw(20) << "Localidad" //NUEVA
+         << setw(8) << "Ventas" << setw(9) << "Pizzas" << endl; //NUEVA
+    cout << "---------------------------------------------" << endl; //NUEVA
 
     if (Vacio(raiz)) cout << "No hay centros en el arbol" << endl;
     else auxEstadisticas(raiz, unidadesPizza, totalVentas, totalPizzas, mejorCentro, maxPizzas);
 
-    cout << string(45, '-') << endl;
+    cout << "---------------------------------------------" << endl; //NUEVA
     cout << setw(28) << "TOTAL" << setw(8) << totalVentas << setw(9) << totalPizzas << endl << endl;
 
     if (totalPizzas == 0) {
@@ -405,6 +400,7 @@ int calcularSecuenciaAleatoria(int x) {
     return rand() % x;
 }
 
+//antes: "recorrer arbol y verificar que el id no existe ya" -> lo hace Buscar en el while //NUEVA
 int generarIdCentro(Arbol &centros) {
     int id;
     do {
@@ -413,6 +409,7 @@ int generarIdCentro(Arbol &centros) {
     return id;
 }
 
+//DUDA: no se pueden usar contadores globales para estadisticas, pero para el id de venta si? -> si, no es una estadistica y no es global (vive en el main) //NUEVA
 string generarIdVenta(int contador) {
     return "V" + to_string(10000 + contador);
 }
@@ -421,8 +418,8 @@ string generarIdVenta(int contador) {
 Fecha generarFecha() {
     int diasMes[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31}; //ignoro años bisiestos, nunca aparecerá 29 de febrero
     Fecha f;
-    f.anio = 2015 + calcularSecuenciaAleatoria(12) //historial de centros como si la pizzeria hubiese abierto en el 2015 y puede llegar hasta 2026
-    f.mes  = 1 + calcularSecuenciaAleatoria(12);     
+    f.anio = 2026; //NUEVA el enunciado exige formato DD-MM-2026 (antes: 2015 + aleatorio(12))
+    f.mes = 1 + calcularSecuenciaAleatoria(12); //NUEVA
     f.dia  = 1 + calcularSecuenciaAleatoria(diasMes[f.mes - 1]); 
     return f;
 }
@@ -441,19 +438,17 @@ Venta generarVenta(Arbol &centros, int &contadorVentas) {
     return v;
 }
 
+//NUEVA: sin algoritmo de desordenar. Se elige una localidad al azar y, si ya la tiene otro centro inicial, se elige otra
 void generarCentros(Arbol &centros) {
-    string disponibles[N_LOCALIDADES];
-    for (int i = 0; i < N_LOCALIDADES; i++) disponibles[i] = LOCALIDADES[i];
-
-    for (int i = N_LOCALIDADES - 1; i > 0; i--) {
-        int j = calcularSecuenciaAleatoria(i + 1);   // posicion entre 0 e i
-        string aux     = disponibles[i];             // intercambio i <-> j
-        disponibles[i] = disponibles[j];
-        disponibles[j] = aux;
-    }
+    bool usada[N_LOCALIDADES] = {false}; //NUEVA usada[i] = true si LOCALIDADES[i] ya tiene centro
+    int pos; //NUEVA
 
     for (int i = 0; i < N_CENTROS && i < N_LOCALIDADES; i++) {
-        centros.Insertar(generarIdCentro(centros), disponibles[i]);
+        do { //NUEVA
+            pos = calcularSecuenciaAleatoria(N_LOCALIDADES); //NUEVA posicion entre 0 y 19
+        } while (usada[pos]); //NUEVA si ya esta usada, se repite
+        usada[pos] = true; //NUEVA
+        centros.Insertar(generarIdCentro(centros), LOCALIDADES[pos]); //NUEVA
     }
 }
 
@@ -507,14 +502,14 @@ void mostrarVentasNuevas(Lista &nuevas) {
     cout << "Ventas nuevas:" << endl;
     cout << "|" << setw(11) << "ID Centro|" << setw(10) << "ID Venta|" << setw(8) << "Pizza|"
          << setw(13) << "Categoria|" << setw(10) << "Unidades|" << setw(12) << "Fecha|" << endl;
-    cout << string(65, '-') << endl;
+    cout << "-----------------------------------------------------------------" << endl; //NUEVA
 
     nuevas.esCabeza();
     while (nuevas.esActual()) {
         Venta v = nuevas.valorActual();
         cout << "|" << setw(10) << v.id_centro << "|" << setw(9) << v.id_venta
              << "|" << setw(7) << v.cod_pizza << "|" << setw(12) << v.categoria
-             << "|" << setw(9) << v.unidades  << "|" << setw(11) << fechaATexto(v.fecha_venta)
+             << "|" << setw(9) << v.unidades << "|" << setw(11) << fechaATexto(v.fecha_venta) //NUEVA
              << "|" << endl;
         nuevas.esSiguiente();
     }
@@ -527,7 +522,7 @@ void mostrarVentasCentro(Arbol &centros, int id) {
         return;
     }
 
-    cout << endl << "CENTRO " << c->id_centro << " - " << aMayusculas(c->localidad) << endl;
+    cout << endl << "CENTRO " << c->id_centro << " - " << c->localidad << endl;
 
     Lista *ventas = c->lista_ventas;
     if (ventas->listaVacia()) {
@@ -535,15 +530,15 @@ void mostrarVentasCentro(Arbol &centros, int id) {
         return;
     }
 
-    cout << left << setw(9) << "Venta" << setw(7) << "Pizza" << setw(13) << "Categoria"
-         << right << setw(8) << "Unidades" << "   " << "Fecha" << endl;
-    cout << string(50, '-') << endl;
+    cout << setw(7) << "Venta" << setw(7) << "Pizza" << setw(13) << "Categoria" //NUEVA
+         << setw(10) << "Unidades" << setw(13) << "Fecha" << endl; //NUEVA
+    cout << "--------------------------------------------------" << endl; //NUEVA
 
     ventas->esCabeza();
     while (ventas->esActual()) {
         Venta v = ventas->valorActual();
-        cout << left  << setw(9) << v.id_venta << setw(7) << v.cod_pizza << setw(13) << v.categoria
-             << right << setw(8) << v.unidades << "   " << fechaATexto(v.fecha_venta) << endl;
+        cout << setw(7) << v.id_venta << setw(7) << v.cod_pizza << setw(13) << v.categoria //NUEVA
+             << setw(10) << v.unidades << setw(13) << fechaATexto(v.fecha_venta) << endl; //NUEVA
         ventas->esSiguiente();
     }
 }
@@ -584,7 +579,7 @@ void extraerVenta(Arbol &centros, string idVenta) {
 }
 
 void trasladarVenta(Arbol &centros, string idVenta, int idDestino) {
-    Centro *origen  = centros.centroDeVenta(idVenta);
+    Centro *origen = centros.centroDeVenta(idVenta); //NUEVA
     Centro *destino = centros.buscarCentro(idDestino);
 
     if (origen == NULL) {
