@@ -560,7 +560,7 @@ void buscarVenta(Arbol &centros, string idVenta) {
 void extraerVenta(Arbol &centros, string idVenta) {
     Centro *c = centros.centroDeVenta(idVenta);
     if (c == NULL) {
-        cout << "No existe ninguna venta con id " << idVenta << ". No se modifica nada." << endl;
+        cout << "No existe ninguna venta con id " << idVenta << endl;
         return;
     }
 

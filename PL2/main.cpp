@@ -94,7 +94,7 @@ int main()
                 if (centros.Insertar(id, localidad))
                     cout << "Centro " << id << " insertado." << endl;
                 else
-                    cout << "Error: ya existe un centro con id " << id << ". No se modifica el arbol." << endl;
+                    cout << "Error: ya existe un centro con id " << id << endl;
                 break;
 
             case 2:   
