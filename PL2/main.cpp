@@ -1,45 +1,22 @@
 /*
-1) al comenzar el programa se crean N_CENTROS y se insertan en el árbol, tiene ids únicos y listas vacías y localidades diferentes
-2) se generan N_VENTAS aleatorias
-3) se muestra resumen inicial de árbol creado
-4) se distribuyen las ventas a los centros y se muestra un menu de opciones
-
-Menú
-1) Insertar un centro
-    - se inserta de fomra manual el id y la localidad (se comprueba que id no existe, se añade al árbol con lista de ventas vacía)
-    - se informa si id ya existe
-2) Borrar un centro 
-    - se indica el id del centro que se quiere eliminar, si existe se elimina del arbol, junto con todas las ventas, liberando la memoria dinamica 
-    - se informa si no existe
-3) Mostrar las ventas de un centro 
-    - se introduce id del centro y se muestra su localidad y todas las ventas en su orden de incorporación
-    - si no hay ventas, se indica expresamente
-    CENTRO 381 - MÓSTOLES
-    Venta   Pizza   Categoría    Unidades    Fecha
-    ---------------------------------------------
-    V21508  NP01    Tradicional         3    12-10-2026
-4) Buscar una venta
-    - se indica id de venta, si se encuentra se muestran sus datos y el centro perteneciente
-    - si no existe, se informa
-5) Extraer una venta
-    - se indica id de venta, se elimina de la lista del centro 
-    - si la venta no existe, no se modifica ?se informa tambien, no?
-6) Trasladar una venta a otro centro 
-    - se indica id de venta y el id del centro de destino, si ambos existen, la venta pasa al final de la lista de destino, se actualiza su campo id_centro
-    - si alguno no existe u origen==destino, se informa de ello 
-7) Mostrar estadísticas de los centros 
-    - número de ventas registradas y número de pizzas vendidas en cada centro
-    - pizza más vendida en total, según la suma de sus unidades
-    - centro con más pizzas vendidas
-    - si no hay ventas, se indican ceros y se informa de que no es posible determinar elementos con más ventas
-8) Generar y distribuir nuevas ventas
-    - se generan otras N_VENTAS, se muestran antes de distribuirse
-0) Salir del programa
-    - se eliminan todas las estructuras de datos utilizadas, liberando la memoria correspondiente
-*/
+ * ============================================================================
+ *  main.cpp
+ *  PL2 Estructuras de Datos - Centro de control de la cadena Pizza Napoli
+ *
+ *  Flujo del programa:
+ *    1) Se crean N_CENTROS centros (ids unicos, localidades distintas,
+ *       listas vacias) y se insertan en el ABB.
+ *    2) Se muestra el arbol inicial.
+ *    3) Se generan N_VENTAS ventas y se muestran.
+ *    4) Tras pulsar Enter se reparten entre los centros y se muestra el arbol.
+ *    5) Menu de opciones hasta que el usuario elige 0.
+ *
+ *  Aqui solo hay lectura de datos y llamadas: todas las funciones
+ *  estan en napoli.cpp.
+ * ============================================================================
+ */
 
 #include <iostream>
-#include <iomanip>
 #include <string>
 #include <cstdlib>
 #include <ctime>
@@ -50,28 +27,26 @@ using namespace std;
 
 int main()
 {
-    srand(time(nullptr));
+    srand(time(NULL));   // semilla distinta en cada ejecucion
 
-    int opcion1;
-    int contador = 0;
+    Arbol centros;              // ABB con todos los centros
+    Lista nuevas;               // lote de ventas recien generado (antes de repartir)
+    int   contadorVentas = 0;   // para que cada id_venta sea unico
 
-    Arbol centros;
-    centros.generarCentros();
+    int    opcion;
+    int    id;
+    int    idDestino;
+    string localidad;
+    string idVenta;
 
-    Lista generadas;
-    generadas.generarVentas();
+    /* ------------------------- ARRANQUE ------------------------- */
+    generarCentros(centros);
+    cout << "Creando el ABB con " << N_CENTROS << " centros:" << endl;
+    mostrarResumenArbol(centros, "Arbol inicial:");
 
-    cout << "Creando el ABB con 10:" << endl; //podría cambiar n por la variable N_CENTROS
-    cout << "Arbol inicial:" << endl;
-    centros.mostrar();
+    generarYDistribuir(centros, nuevas, contadorVentas);
 
-    generadas.mostrar();
-
-    distribuir(generadas, centros);
-
-    cout << "Ventas distribuidas. Estado del árbol:" << endl;
-    centros.mostrar();
-
+    /* --------------------------- MENU --------------------------- */
     do {
         cout << "Opciones disponibles:" << endl;
         cout << "1- Insertar un centro." << endl;
@@ -80,50 +55,77 @@ int main()
         cout << "4- Buscar una venta." << endl;
         cout << "5- Extraer una venta." << endl;
         cout << "6- Trasladar una venta a otro centro." << endl;
-        cout << "7- Mostrar estadísticas de los centros." << endl;
+        cout << "7- Mostrar estadisticas de los centros." << endl;
         cout << "8- Generar y distribuir nuevas ventas." << endl;
-        cout << "0- Salir del programa." << endl;
-        cout << " " << endl;
-        cout << "Selecciones una opción del menú: " << endl;
-        if(!(cin >> opcion1)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            opcion1 = -1;
-        }
-        switch(opcion1) {
-            case 1: 
-                //insertar un centro
+        cout << "0- Salir del programa." << endl << endl;
+
+        opcion = leerEntero("Seleccione una opcion del menu: ");
+        cout << endl;
+
+        switch (opcion) {
+            case 1:   // Insertar un centro
+                id = leerEntero("Id del nuevo centro (100-999): ");
+                if (id < 100 || id > 999) {
+                    cout << "El id debe tener tres cifras." << endl;
+                    break;
+                }
+                localidad = leerTexto("Localidad: ");
+                if (centros.Insertar(id, localidad))
+                    cout << "Centro " << id << " insertado." << endl;
+                else
+                    cout << "Error: ya existe un centro con id " << id << ". No se modifica el arbol." << endl;
                 break;
-            case 2: 
-                //borrar un centro
+
+            case 2:   // Borrar un centro (y todas sus ventas)
+                id = leerEntero("Id del centro a borrar: ");
+                if (centros.Borrar(id))
+                    cout << "Centro " << id << " y todas sus ventas eliminados." << endl;
+                else
+                    cout << "No existe ningun centro con id " << id << endl;
                 break;
-            case 3: 
-                //mostrar las ventas de un centro
+
+            case 3:   // Mostrar las ventas de un centro
+                id = leerEntero("Id del centro: ");
+                mostrarVentasCentro(centros, id);
                 break;
-            case 4: 
-                //buscar una venta
+
+            case 4:   // Buscar una venta
+                idVenta = aMayusculas(leerTexto("Id de la venta (ej. V10003): "));
+                buscarVenta(centros, idVenta);
                 break;
-            case 5: 
-                //extraer una venta
+
+            case 5:   // Extraer una venta
+                idVenta = aMayusculas(leerTexto("Id de la venta a extraer: "));
+                extraerVenta(centros, idVenta);
                 break;
-            case 6: 
-                // trasladar una venta a otro centro
+
+            case 6:   // Trasladar una venta a otro centro
+                idVenta   = aMayusculas(leerTexto("Id de la venta a trasladar: "));
+                idDestino = leerEntero("Id del centro destino: ");
+                trasladarVenta(centros, idVenta, idDestino);
                 break;
-            case 7: 
-                //mostrar estadísticas de los centros
+
+            case 7:   // Estadisticas
+                centros.mostrarEstadisticas();
                 break;
-            case 8: 
-                //generar y distribuir nuevas ventas
+
+            case 8:   // Nuevo lote de ventas
+                generarYDistribuir(centros, nuevas, contadorVentas);
                 break;
-            case 0: 
-                cout << "Hasta pronto!" << endl;
+
+            case 0:   // Salir
+                cout << "Liberando memoria y saliendo. Hasta pronto!" << endl;
                 break;
+
             default:
-                cout << "Entrada inválida, introduzca una opción válida (de 0 a 8)" << endl;
+                cout << "Opcion no valida, introduzca un numero de 0 a 8." << endl;
         }
+        cout << endl;
 
-    } while (opcion1 != 0);
+    } while (opcion != 0);
 
+    // Al terminar main se ejecutan los destructores automaticamente:
+    //   ~Arbol -> Podar -> delete de cada NodoC -> ~NodoC -> delete lista -> ~Lista
+    // asi se libera toda la memoria dinamica.
     return 0;
-
 }
